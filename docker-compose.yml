@@ -1,0 +1,37 @@
+version: '3.9'
+
+# =============================================================================
+# EP2 - Innovatech Chile | Stack Frontend
+# Uso:
+#   Levantar:   docker compose up -d
+#   Detener:    docker compose down
+#   Rebuild:    docker compose up -d --build
+# =============================================================================
+
+services:
+  frontend:
+    image: ${DOCKER_IMAGE:-frontend:local}
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+      args:
+        # VITE_* se hornean en el bundle durante el build, no son variables de runtime
+        VITE_API_DESPACHOS_URL: ${VITE_API_DESPACHOS_URL:-http://localhost:8081}
+        VITE_API_VENTAS_URL: ${VITE_API_VENTAS_URL:-http://localhost:8082}
+    container_name: citt-despacho-frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-80}:80"
+    networks:
+      - frontend-net
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:80/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+networks:
+  frontend-net:
+    driver: bridge
