@@ -54,8 +54,9 @@ RUN chown -R appuser:appgroup /usr/share/nginx/html \
     && touch /var/run/nginx.pid \
     && chown appuser:appgroup /var/run/nginx.pid
 
-# Cambiar a usuario sin privilegios
-USER appuser
+# Nginx corre el master como root (estandar de la imagen oficial) para poder
+# escuchar en el puerto 80; los workers bajan automaticamente al usuario 'nginx'.
+# (Se mantiene appuser/appgroup creados arriba por compatibilidad, sin USER.)
 
 # Exponer puerto HTTP
 EXPOSE 80
