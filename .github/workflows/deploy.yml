@@ -14,9 +14,32 @@ env:
   CONTAINER_NAME: frontend
 
 jobs:
+  # ── Etapa TEST: lint + pruebas unitarias (Vitest) ────────────────────────────
+  test:
+    name: Test (Vitest)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout del código fuente
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Ejecutar pruebas (vitest)
+        run: npm test
+
+  # ── Etapa BUILD + PUSH + DEPLOY (solo si TEST pasó) ──────────────────────────
   build-and-deploy:
     name: Build → Push ECR → Deploy ECS
     runs-on: ubuntu-latest
+    needs: test
 
     steps:
       - name: Checkout del código fuente
